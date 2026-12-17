@@ -5,12 +5,20 @@ from pathlib import Path
 ENTRY = "Dashboards Threw Confetti (customers were the monitoring)"
 
 
+def validate_entry(entry: str) -> None:
+    """Validate the contest format: 3 words, then one parenthetical aside."""
+    assert 1 <= len(entry) <= 140, "entry must be 1-140 characters"
+    assert "\n" not in entry and "\r" not in entry, "entry must be one line"
+    assert entry == entry.strip(), "entry must not have surrounding whitespace"
+    assert entry.count("(") == 1, "exactly one opening parenthesis"
+    assert entry.count(")") == 1 and entry.endswith(")"), "closing paren at end"
+    before_paren, parenthetical = entry.split("(", 1)
+    assert len(before_paren.strip().split()) == 3, "exactly three words before '('"
+    assert parenthetical[:-1].strip(), "parenthetical aside must not be empty"
+
+
 def main() -> None:
-    assert 1 <= len(ENTRY) <= 140, "entry must be 1-140 characters"
-    assert "\n" not in ENTRY and "\r" not in ENTRY, "entry must be one line"
-    assert ENTRY.count("(") == 1 and ENTRY.endswith(")"), "one parenthetical"
-    before_paren = ENTRY.split("(", 1)[0].strip()
-    assert len(before_paren.split()) == 3, "exactly three words before '('"
+    validate_entry(ENTRY)
 
     output = Path("/output/entry.txt")
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -18,9 +26,7 @@ def main() -> None:
 
     read_back = output.read_text(encoding="utf-8")
     assert read_back == ENTRY
-    assert 1 <= len(read_back) <= 140
-    assert len(read_back.split("(", 1)[0].strip().split()) == 3
-    assert "\n" not in read_back and "\r" not in read_back
+    validate_entry(read_back)
     print(read_back)
 
 
